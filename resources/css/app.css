@@ -1,10 +1,10 @@
 @import 'tailwindcss';
-@import '@fontsource/plus-jakarta-sans/400.css';
-@import '@fontsource/plus-jakarta-sans/500.css';
-@import '@fontsource/plus-jakarta-sans/600.css';
-@import '@fontsource/plus-jakarta-sans/700.css';
+@import '@fontsource/figtree/400.css';
+@import '@fontsource/figtree/500.css';
+@import '@fontsource/figtree/600.css';
+@import '@fontsource/figtree/700.css';
 @font-face { font-family: 'Audiowide'; src: url('/fonts/Audiowide-Regular.ttf') format('truetype'); font-display: swap; }
-@import '@fontsource/plus-jakarta-sans/800.css';
+@import '@fontsource/figtree/800.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -12,7 +12,7 @@
 @source '../../app/Support/*.php';
 
 @theme {
-    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-sans: 'Figtree', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
     /* "navy" = biru muda/langit untuk aksen & judul (nama dipertahankan agar kompatibel) */
     --color-navy-50: #f0f8ff;
@@ -406,3 +406,140 @@ body.in-app footer { display: none; }
 }
 
 .fs-logo-font { font-family: "Audiowide", var(--font-sans); letter-spacing: .02em; }
+
+/* ================= TEMA ANTARES (PT5) ================= */
+[data-theme="antares"] {
+    /* ungu tua & emas pucat */
+    --color-brand-50: #f4f1fb; --color-brand-100: #e8e1f6; --color-brand-200: #d1c3ee;
+    --color-brand-500: #5b3fa8; --color-brand-600: #4a318f; --color-brand-700: #3c2875; --color-brand-800: #2f205c;
+    --color-accent-50: #fdf7ea; --color-accent-100: #f9ebc8; --color-accent-400: #e2b65a;
+    --color-accent-500: #cf9a2e; --color-accent-600: #ad7f22; --color-accent-700: #8a651c;
+    --color-navy-50: #f7f5fc; --color-navy-100: #eeeaf8; --color-navy-200: #ddd5f1; --color-navy-300: #bcaee2;
+    --color-navy-400: #9580cd; --color-navy-500: #7259b8; --color-navy-600: #5b3fa8; --color-navy-700: #4a318f;
+    --color-navy-800: #3c2875; --color-navy-900: #221a3b; --color-navy-950: #140f24;
+    --hero-glow-1: #cf9a2e; --hero-glow-2: #4a318f;
+}
+
+/* ================= FINEXA v3: RUANG KERJA (bar modul + panel ubin + tab kerja) ================= */
+@layer components {
+    .fx-top { @apply sticky top-0 z-40 bg-white border-b border-slate-200; padding-top: env(safe-area-inset-top); }
+    .fx-entity { @apply flex items-center gap-2.5 h-10 rounded-lg border border-slate-200 bg-slate-50 pl-2 pr-2.5 text-left hover:border-slate-300 hover:bg-white transition; }
+    .fx-entity-dot { @apply grid place-items-center w-7 h-7 rounded-md text-white text-[10px] font-extrabold shrink-0; background: linear-gradient(135deg, var(--color-brand-600), var(--color-accent-500)); }
+    .fx-search { @apply hidden md:flex items-center gap-2 h-10 w-72 lg:w-80 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-400 hover:border-slate-300 hover:bg-white transition; }
+    .fx-kbd { @apply ml-auto rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-500; }
+
+    /* Rel ikon kiri + panel ubin */
+    .fx-shell { @apply flex flex-1 items-stretch min-w-0; }
+    .fx-main { @apply flex flex-col flex-1 min-w-0; }
+    .fx-rail { @apply fixed left-0 bottom-0 z-50 w-[4.75rem] -translate-x-full transition-transform duration-200 text-white; top: calc(3.75rem + env(safe-area-inset-top)); background: linear-gradient(180deg, #1b2747 0%, #141c33 100%); }
+    html.fx-side-open .fx-rail { @apply translate-x-0; }
+    .fx-side-backdrop { @apply fixed inset-0 z-40 bg-slate-900/40 hidden; }
+    html.fx-side-open .fx-side-backdrop, html.fx-panel-open .fx-side-backdrop { @apply block; }
+    @media (min-width: 1024px) { html.fx-panel-open:not(.fx-side-open) .fx-side-backdrop { background: rgb(15 23 42 / .18); } }
+    .fx-rail-nav { @apply h-full overflow-y-auto py-2 flex flex-col items-stretch gap-0.5 [scrollbar-width:none]; }
+    .fx-ri { @apply relative flex flex-col items-center justify-center gap-1 mx-1.5 py-2.5 rounded-lg text-white/65 hover:text-white hover:bg-white/8 transition cursor-pointer; }
+    .fx-ri-label { @apply text-[10px] font-semibold leading-tight text-center px-0.5; }
+    .fx-ri.active { @apply text-white bg-white/10; }
+    .fx-ri.active::before { content: ''; @apply absolute -left-1.5 top-2 bottom-2 w-[3px] rounded-r; background: var(--color-accent-500); }
+    .fx-ri.open { @apply bg-white text-slate-900; }
+    .fx-ri.open::before { background: var(--color-brand-500); }
+    .fx-ri-badge { @apply absolute top-1 right-2 min-w-4 h-4 px-1 grid place-items-center rounded-full bg-orange-500 text-[9.5px] font-bold text-white ring-2 ring-[#1b2747]; }
+
+    .fx-panel { @apply fixed z-50 hidden overflow-y-auto bg-white rounded-r-2xl lg:rounded-2xl shadow-[0_30px_60px_-20px_rgba(15,23,42,0.45)] border border-slate-200 p-5 pt-4; top: calc(3.75rem + env(safe-area-inset-top)); left: 4.75rem; bottom: 0; width: min(46rem, calc(100vw - 4.75rem)); }
+    @media (min-width: 1024px) { .fx-panel { top: calc(3.75rem + env(safe-area-inset-top) + .6rem); left: calc(4.75rem + .6rem); bottom: auto; max-height: calc(100vh - 3.75rem - 1.2rem); } }
+    .fx-panel.open { @apply block; }
+    .fx-panel-head { @apply flex items-center justify-between pb-2.5 mb-4 text-[19px] font-semibold text-slate-800 border-b-2; border-color: var(--color-brand-500); }
+    .fx-pgroup + .fx-pgroup { @apply mt-4; }
+    .fx-pgt { @apply mb-2 text-[10.5px] font-bold uppercase tracking-[0.12em] text-slate-400; }
+    .fx-tiles { @apply grid gap-2.5; grid-template-columns: repeat(auto-fill, minmax(7.25rem, 1fr)); }
+    .fx-tiles.flow { counter-reset: step; }
+    .fx-art .ar-a { fill: var(--a); } .fx-art .ar-b { fill: var(--b); } .fx-art .ar-c { fill: var(--c); } .fx-art .ar-w { fill: #fff; }
+    .fx-art .ar-ring { stroke: var(--ring, #fff); stroke-width: 2.5; }
+    .fx-art .ar-s, .fx-art .ar-sw, .fx-art .ar-sc { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .fx-art .ar-s { stroke: var(--a); } .fx-art .ar-sw { stroke: #fff; } .fx-art .ar-sc { stroke: var(--c); }
+    .fx-rail { --a: #fff; --b: rgb(255 255 255 / .3); --c: #f6b93b; --ring: #1a2544; }
+    .fx-ri.open { --a: var(--color-brand-600); --b: var(--color-brand-100, #fde2e2); --ring: #fff; }
+
+    .fx-tile { @apply relative flex flex-col items-center justify-start gap-2.5 min-h-[7.5rem] rounded-2xl border px-2 pt-3.5 pb-3 text-center transition hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-12px_rgba(15,23,42,.35)]; background: linear-gradient(180deg, var(--t1) 0%, var(--t2) 100%); border-color: var(--t3); }
+    .fx-tile-art { @apply grid place-items-center w-[3.6rem] h-[3.6rem] rounded-2xl bg-white; box-shadow: 0 1px 2px rgba(15,23,42,.06), 0 6px 14px -6px var(--t3); }
+    .fx-tile:hover .fx-tile-art { transform: scale(1.06); transition: transform .15s; }
+    .fx-tile-label { @apply text-[12px] font-semibold leading-tight text-slate-700; }
+    .fx-tile.t-g { --t1: #f0fdf9; --t2: #dcfcef; --t3: #a7e9cf; --a: #0f766e; --b: #b5f0dc; --c: #f59e0b; }
+    .fx-tile.t-b { --t1: #f3f8ff; --t2: #e1edff; --t3: #b8d2fb; --a: #1d4ed8; --b: #c7dbfe; --c: #f59e0b; }
+    .fx-tile.t-o { --t1: #fffaf0; --t2: #fdefcf; --t3: #f3d48b; --a: #b45309; --b: #fcdf9c; --c: #0ea5e9; }
+    .fx-tile.t-p { --t1: #f8f5ff; --t2: #ece6ff; --t3: #cfc2fb; --a: #6d28d9; --b: #ddd2fe; --c: #f59e0b; }
+    .fx-tile.active { @apply ring-2 ring-offset-2 ring-brand-500; }
+    .fx-tiles.flow .fx-tile { counter-increment: step; }
+    .fx-tiles.flow .fx-tile::before { content: counter(step); @apply absolute top-2 left-2 grid place-items-center w-5 h-5 rounded-full bg-white text-[10px] font-extrabold ring-1; color: var(--a); --tw-ring-color: var(--t3); }
+    .fx-tile.soon { @apply pointer-events-none border-dashed; --t1: #f8fafc; --t2: #f1f5f9; --t3: #cbd5e1; --a: #94a3b8; --b: #e2e8f0; --c: #cbd5e1; }
+    .fx-tile.soon .fx-tile-label { @apply text-slate-400; }
+    .fx-tile.soon .fx-tile-art { box-shadow: none; }
+    .fx-tile-soon { @apply absolute top-1.5 right-1.5 rounded bg-white px-1 text-[8.5px] font-bold uppercase tracking-wide text-slate-500 ring-1 ring-slate-200; }
+    .fx-tile-badge { @apply absolute top-1.5 right-1.5 min-w-5 h-5 px-1 grid place-items-center rounded-full bg-orange-500 text-[10px] font-bold text-white; }
+
+    @media (min-width: 1024px) {
+        .fx-rail { @apply sticky translate-x-0 self-start shrink-0; height: calc(100vh - 3.75rem - env(safe-area-inset-top)); }
+    }
+
+    .fx-tabs { @apply bg-slate-100 border-b border-slate-200; }
+    .fx-tabs-inner { @apply flex items-end gap-1 h-10 px-2 lg:px-4 overflow-x-auto [scrollbar-width:none]; }
+    .fx-tab { @apply relative flex items-center gap-2 h-8 max-w-56 shrink-0 rounded-t-lg border border-b-0 border-transparent px-3 text-[12.5px] font-medium text-slate-500 hover:bg-white/70 hover:text-slate-800 transition; }
+    .fx-tab.active { @apply bg-white border-slate-200 text-slate-900 font-semibold; box-shadow: 0 1px 0 #fff; }
+    .fx-tab.active::before { content: ''; @apply absolute left-2 right-2 top-0 h-[2px] rounded-b bg-brand-500; }
+    .fx-tab-x { @apply grid place-items-center w-4 h-4 rounded text-slate-400 hover:bg-slate-200 hover:text-slate-700 opacity-0; }
+    .fx-tab:hover .fx-tab-x { @apply opacity-100; }
+    .fx-tab.active .fx-tab-x { @apply opacity-100; }
+
+    .fx-head { @apply bg-white border-b border-slate-200; }
+    .fx-head-inner { @apply max-w-[1440px] mx-auto px-4 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3; }
+    .fx-crumb { @apply flex items-center gap-1.5 text-[11.5px] font-medium text-slate-500; }
+    .fx-title { @apply text-[20px] lg:text-[22px] font-extrabold tracking-tight text-slate-900; }
+
+    .fx-pkp { @apply inline-flex items-center rounded px-1.5 py-px text-[9.5px] font-bold uppercase tracking-wide bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200; }
+    .fx-nonpkp { @apply inline-flex items-center rounded px-1.5 py-px text-[9.5px] font-bold uppercase tracking-wide bg-slate-100 text-slate-500 ring-1 ring-inset ring-slate-200; }
+
+
+    .fx-cmd { @apply fixed inset-0 z-[60] hidden items-start justify-center bg-slate-900/40 p-4 pt-[12vh]; }
+    .fx-cmd.open { @apply flex; }
+    .fx-cmd-box { @apply w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-900/10; }
+    .fx-cmd-item { @apply flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 cursor-pointer; }
+    .fx-cmd-item.sel { @apply bg-brand-50 text-brand-800; }
+
+    /* Dokumen (form jurnal) */
+    .fx-doc { @apply bg-white rounded-xl ring-1 ring-slate-900/[0.07] shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_-12px_rgba(16,24,40,0.12)]; }
+    .fx-doc-head { @apply grid gap-4 p-5 border-b border-slate-100 sm:grid-cols-4; }
+    .fx-grid { @apply w-full text-sm; }
+    .fx-grid th { @apply bg-slate-50 px-3 py-2 text-left text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-500 border-y border-slate-200; }
+    .fx-grid td { @apply px-2 py-1.5 border-b border-slate-100 align-middle; }
+    .fx-grid .input { @apply py-1.5 px-2.5 text-[13px] rounded-md; }
+    .fx-grid tfoot td { @apply px-3 py-2.5 bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-300; }
+    .fx-balance-ok { @apply text-emerald-700; }
+    .fx-balance-bad { @apply text-red-600; }
+
+    .fx-status { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset; }
+    .fx-status::before { content: ''; @apply w-1.5 h-1.5 rounded-full bg-current; }
+    .fx-st-draft { @apply bg-amber-50 text-amber-700 ring-amber-200; }
+    .fx-st-posted, .fx-st-open { @apply bg-emerald-50 text-emerald-700 ring-emerald-200; }
+    .fx-st-void { @apply bg-slate-100 text-slate-500 ring-slate-200 line-through; }
+    .fx-st-closed { @apply bg-sky-50 text-sky-700 ring-sky-200; }
+    .fx-st-locked { @apply bg-slate-800 text-white ring-slate-800; }
+
+    .fx-src { @apply inline-flex rounded px-1.5 py-px text-[10px] font-bold tracking-wide; }
+    .fx-src-manual { @apply bg-indigo-50 text-indigo-700; }
+    .fx-src-cash { @apply bg-teal-50 text-teal-700; }
+    .fx-src-opening { @apply bg-amber-50 text-amber-700; }
+
+    .fx-tier { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ring-1 ring-inset; }
+    .fx-tier-group { @apply bg-slate-800 text-white ring-slate-800; }
+    .fx-tier-default { @apply bg-sky-50 text-sky-700 ring-sky-200; }
+    .fx-tier-override { @apply bg-amber-50 text-amber-800 ring-amber-200; }
+    .fx-tier-company { @apply bg-violet-50 text-violet-700 ring-violet-200; }
+
+    .fx-month { @apply grid place-items-center h-9 rounded-md text-[11px] font-bold; }
+    .fx-month-open { @apply bg-white text-slate-400 ring-1 ring-inset ring-slate-200; }
+    .fx-month-closed { @apply bg-sky-100 text-sky-800; }
+    .fx-month-locked { @apply bg-slate-800 text-white; }
+    .fx-tree-h td { @apply bg-slate-50/80 font-semibold text-slate-800; }
+}
+
+/* ================= MODE GELAP (opsional, tidak terlalu gelap) ================= */

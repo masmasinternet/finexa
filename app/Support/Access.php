@@ -242,4 +242,88 @@ class Access
 
         return ! self::canWrite($u) || $u->allows('reports.view');
     }
+
+    // ------------------------------------------------------------ Pembukuan (v3)
+
+    /** ?entitas=grup dari menu Konsolidasi: pindah ke tampilan semua PT (MSA). */
+    public static function applyEntityParam(): void
+    {
+        $u = self::user();
+        if (request('entitas') === 'grup' && self::canSwitchCompany($u) && self::canViewConsolidation($u)) {
+            $h = Company::where('is_holding', true)->value('id');
+            if ($h) {
+                session(['company_id' => (string) $h]);
+                self::flush();
+            }
+        }
+    }
+
+    /** Perusahaan yang dihitung di laporan pembukuan: PT aktif, atau semua PT bila MSA (konsolidasi) aktif. */
+    public static function ledgerCompanyIds(?User $u = null): array
+    {
+        $u ??= self::user();
+        if (self::activeIsHolding()) {
+            return self::canViewConsolidation($u) ? Company::subsidiaries()->pluck('id')->all() : [];
+        }
+
+        return [self::companyId($u)];
+    }
+
+    public static function canViewLedger(?User $u = null): bool
+    {
+        $u ??= self::user();
+
+        return self::activeIsHolding() ? self::canViewConsolidation($u) : self::canViewReports($u);
+    }
+
+    public static function canCreateJournal(?User $u = null): bool
+    {
+        $u ??= self::user();
+
+        return self::canWrite($u) && ! self::activeIsHolding() && $u->allows('journal.create');
+    }
+
+    public static function canPostJournal(?User $u = null): bool
+    {
+        $u ??= self::user();
+
+        return self::canWrite($u) && ! self::activeIsHolding() && $u->allows('journal.post');
+    }
+
+    public static function canVoidJournal(?User $u = null): bool
+    {
+        $u ??= self::user();
+
+        return self::canWrite($u) && ! self::activeIsHolding() && $u->allows('journal.void');
+    }
+
+    public static function canClosePeriod(?User $u = null): bool
+    {
+        $u ??= self::user();
+
+        return self::canWrite($u) && ! self::activeIsHolding() && $u->allows('period.close');
+    }
+
+    /** Membuka kembali periode yang ditutup / mengunci final. Periode terkunci hanya bisa dibuka Super Admin. */
+    public static function canReopenPeriod(?User $u = null): bool
+    {
+        $u ??= self::user();
+
+        return self::canWrite($u) && ! self::activeIsHolding() && $u->allows('period.reopen');
+    }
+
+    /** Pengaturan tingkat grup (dikunci / default) hanya oleh MSA. */
+    public static function canEditGroupSettings(?User $u = null): bool
+    {
+        $u ??= self::user();
+
+        return $u->isSuperAdmin() || ($u->isHoldingUser() && $u->atLeast(Policy::min('master.accounts', $u->company_id)));
+    }
+
+    public static function canEditCompanySettings(?User $u = null): bool
+    {
+        $u ??= self::user();
+
+        return self::canWrite($u) && ! self::activeIsHolding() && $u->allows('settings.company');
+    }
 }

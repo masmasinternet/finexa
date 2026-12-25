@@ -19,7 +19,10 @@ class CashAccountController extends Controller
         $accounts = CashAccount::where('company_id', Access::companyId())->orderBy('code')->get()
             ->each(fn ($a) => $a->setAttribute('bal', $a->balance()));
 
-        return view('cash-accounts.index', ['accounts' => $accounts, 'canManage' => Access::canManageCash()]);
+        return view('cash-accounts.index', [
+            'accounts' => $accounts, 'canManage' => Access::canManageCash(),
+            'glAccounts' => \App\Models\Account::postable()->where('is_cash', true)->orderBy('code')->get(),
+        ]);
     }
 
     public function store(Request $request)
@@ -49,6 +52,7 @@ class CashAccountController extends Controller
             'account_holder' => ['nullable', 'string', 'max:255'],
             'opening_balance' => ['required'],
             'opening_date' => ['required', 'date'],
+            'account_id' => ['nullable', Rule::exists('accounts', 'id')->where('is_cash', true)->where('is_header', false)],
         ]);
         $raw = trim((string) $data['opening_balance']);
         $data['opening_balance'] = preg_match('/^-?\d+\.\d{1,2}$/', $raw) ? (float) $raw : (float) str_replace(',', '.', str_replace(['.', ' ', 'Rp'], '', $raw));

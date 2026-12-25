@@ -85,7 +85,12 @@ class CompanyController extends Controller
             'theme' => ['nullable', Rule::in(array_keys(\App\Support\Themes::LIST))],
             'short_name' => ['nullable', 'string', 'max:40'],
             'npwp' => ['nullable', 'string', 'max:40'],
+            'doc_prefix' => ['nullable', 'string', 'max:10', 'alpha_dash'],
+            'ownership_pct' => ['nullable', 'numeric', 'min:0', 'max:100'],
         ]);
+        $data['is_pkp'] = $request->boolean('is_pkp');
+        $data['ownership_pct'] = $data['ownership_pct'] ?? ($company?->ownership_pct ?? 100);
+        $data['doc_prefix'] = isset($data['doc_prefix']) ? strtoupper($data['doc_prefix']) : null;
         $data['is_holding'] = $request->boolean('is_holding');
         $data['theme'] = $data['theme'] ?? ($company?->theme ?? 'rasibintang');
         $data['code'] = strtoupper($data['code']);

@@ -69,7 +69,7 @@ class ConsolidationController extends Controller
             $d = $this->accountsData($request);
             $rows[] = array_merge(['Kode', 'Akun', 'Jenis'], $d['companies']->map->shortName()->all(), ['Total']);
             foreach ($d['lines'] as $l) {
-                $rows[] = array_merge([$l['account']->code, $l['account']->name, $l['account']->type === 'income' ? 'Pendapatan' : 'Beban'], $d['companies']->map(fn ($c) => $l['values'][$c->id] ?? 0)->all(), [$l['total']]);
+                $rows[] = array_merge([$l['account']->code, $l['account']->name, $l['kind'] === 'income' ? 'Penerimaan' : 'Pengeluaran'], $d['companies']->map(fn ($c) => $l['values'][$c->id] ?? 0)->all(), [$l['total']]);
             }
             $file = 'rekap-akun-'.$d['from']->format('Ymd').'-'.$d['to']->format('Ymd');
         } else {
@@ -152,18 +152,21 @@ class ConsolidationController extends Controller
         $from = $request->input('from') ? Carbon::parse($request->input('from'))->startOfDay() : now()->startOfMonth();
         $to = $request->input('to') ? Carbon::parse($request->input('to'))->startOfDay() : now()->startOfDay();
         $companies = Company::subsidiaries();
-        $by = Finance::totalsByAccount($companies->pluck('id')->all(), $from, $to);
+        $by = Finance::totalsByAccountType($companies->pluck('id')->all(), $from, $to);
         $lines = [];
         $sum = ['income' => array_fill_keys($companies->pluck('id')->all(), 0.0), 'expense' => array_fill_keys($companies->pluck('id')->all(), 0.0)];
-        foreach (Account::orderBy('type', 'desc')->orderBy('code')->get() as $a) {
-            $values = $by[$a->id] ?? [];
-            if (! $values && ! $request->boolean('all')) {
-                continue;
+        $accounts = Account::where('is_header', false)->where('is_cash', false)->orderBy('code')->get();
+        foreach (['in' => 'income', 'out' => 'expense'] as $tt => $kind) {
+            foreach ($accounts as $a) {
+                $values = $by[$tt][$a->id] ?? [];
+                if (! $values && ! ($request->boolean('all') && $a->type === $kind)) {
+                    continue;
+                }
+                foreach ($values as $cid => $v) {
+                    $sum[$kind][$cid] = ($sum[$kind][$cid] ?? 0) + $v;
+                }
+                $lines[] = ['account' => $a, 'kind' => $kind, 'values' => $values, 'total' => array_sum($values)];
             }
-            foreach ($values as $cid => $v) {
-                $sum[$a->type][$cid] = ($sum[$a->type][$cid] ?? 0) + $v;
-            }
-            $lines[] = ['account' => $a, 'values' => $values, 'total' => array_sum($values)];
         }
 
         return compact('from', 'to', 'companies', 'lines', 'sum');

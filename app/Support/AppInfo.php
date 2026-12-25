@@ -9,5 +9,5 @@ class AppInfo
 
     public const TAGLINE = 'Sistem Keuangan Grup · Management Satu Atap';
 
-    public const VERSION = '2.1';
+    public const VERSION = '3.0.4';
 }

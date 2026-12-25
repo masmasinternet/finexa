@@ -29,11 +29,11 @@ command -v php >/dev/null 2>&1 || fail "PHP belum terpasang. Pasang PHP 8.3+ (li
 [ "$(php -r 'echo PHP_VERSION_ID;')" -ge 80300 ] || fail "PHP $(php -r 'echo PHP_VERSION;') terlalu lama. Butuh 8.3+."
 missing=""
 for ext in pdo_mysql mbstring openssl tokenizer xml ctype fileinfo curl; do
-  php -m | grep -qi "^$ext$" || missing="$missing $ext"
+  php -r "exit(extension_loaded('$ext')?0:1);" || missing="$missing $ext"
 done
 [ -z "$missing" ] || fail "Ekstensi PHP wajib belum aktif:$missing"
 for ext in intl gd zip bcmath; do
-  php -m | grep -qi "^$ext$" || echo "  ! Ekstensi PHP '$ext' disarankan (tidak wajib)."
+  php -r "exit(extension_loaded('$ext')?0:1);" || echo "  ! Ekstensi PHP '$ext' disarankan (tidak wajib)."
 done
 ok "PHP $(php -r 'echo PHP_VERSION;') dan ekstensi lengkap"
 

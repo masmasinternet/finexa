@@ -36,3 +36,32 @@ Artisan::command('finexa:db-check {--users} {--ids}', function () {
 
     return 0;
 })->purpose('Uji koneksi ke server database Finexa');
+
+/*
+ * finexa:ledger-sync            -> buat/perbarui jurnal otomatis dari semua transaksi kas (aman diulang)
+ * finexa:ledger-sync --opening  -> sekaligus buat draf saldo awal per PT dari saldo awal rekening (bila belum ada)
+ * Dipakai setelah upgrade ke v3 dari data v2.x.
+ */
+Artisan::command('finexa:ledger-sync {--opening}', function () {
+    if ($this->option('opening')) {
+        foreach (\App\Models\Company::subsidiaries() as $c) {
+            if (\App\Support\Ledger::openingJournal($c->id)) {
+                $this->line("  {$c->shortName()}: saldo awal sudah ada");
+
+                continue;
+            }
+            $lines = \App\Support\Ledger::openingLines($c, []);
+            if (count($lines) < 2) {
+                continue;
+            }
+            $date = \App\Models\CashAccount::where('company_id', $c->id)->min('opening_date');
+            $j = \App\Support\Ledger::saveDraft($c, [
+                'date' => \Illuminate\Support\Carbon::parse($date ?: now()->startOfYear())->subDay()->toDateString(),
+                'memo' => 'Saldo awal '.$c->shortName(), 'source' => 'opening', 'lines' => $lines,
+            ]);
+            $this->info("  {$c->shortName()}: draf saldo awal {$j->number} dibuat (periksa & posting di menu Pembukuan › Saldo Awal)");
+        }
+    }
+    $n = \App\Support\Ledger::rebuildCashJournals();
+    $this->info("Jurnal otomatis diperbarui dari {$n} transaksi kas.");
+})->purpose('Sinkronkan buku besar dengan transaksi kas');

@@ -235,7 +235,7 @@ class TransactionController extends Controller
     {
         return [
             'cashAccounts' => CashAccount::where('company_id', Access::companyId())->orderBy('code')->get(),
-            'accounts' => Account::orderBy('code')->get(),
+            'accounts' => Account::where('is_header', false)->where('is_cash', false)->orderBy('code')->get(),
             'divisions' => \App\Models\Division::where('company_id', Access::companyId())->orderBy('name')->get(),
         ];
     }
@@ -245,7 +245,7 @@ class TransactionController extends Controller
         return [
             'tx' => $tx,
             'cashAccounts' => CashAccount::where('company_id', Access::companyId())->where('is_active', true)->orderBy('code')->get(),
-            'accounts' => Account::where('is_active', true)->orderBy('code')->get()->groupBy('type'),
+            'accounts' => Account::postable()->where('is_cash', false)->where('is_intercompany', false)->orderBy('code')->get()->groupBy('type'),
             'divisions' => \App\Models\Division::where('company_id', Access::companyId())->where('is_active', true)->orderBy('name')->get(),
             'lastClosed' => Finance::lastClosed(Access::companyId()),
         ];
@@ -260,7 +260,10 @@ class TransactionController extends Controller
             'date' => ['required', 'date', 'before_or_equal:'.now()->addDays(31)->toDateString()],
             'cash_account_id' => ['required', Rule::exists('cash_accounts', 'id')->where('company_id', $cid)],
             'to_cash_account_id' => [Rule::requiredIf($type === 'transfer'), 'nullable', 'different:cash_account_id', Rule::exists('cash_accounts', 'id')->where('company_id', $cid)],
-            'account_id' => [Rule::requiredIf($type !== 'transfer'), 'nullable', Rule::exists('accounts', 'id')->where('type', $type === 'in' ? 'income' : 'expense')],
+            // v3: akun lawan boleh akun neraca (mis. pinjaman, modal, pembelian aset), tapi bukan akun induk/kas/afiliasi.
+            'account_id' => [Rule::requiredIf($type !== 'transfer'), 'nullable', Rule::exists('accounts', 'id')
+                ->where('is_active', true)->where('is_header', false)->where('is_cash', false)->where('is_intercompany', false)
+                ->whereIn('type', $type === 'in' ? ['income', 'asset', 'liability', 'equity'] : ['expense', 'asset', 'liability', 'equity'])],
             'division_id' => ['nullable', Rule::exists('divisions', 'id')->where('company_id', $cid)],
             'amount' => ['required'],
             'description' => ['required', 'string', 'max:255'],

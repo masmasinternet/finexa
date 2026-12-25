@@ -1,7 +1,7 @@
-# Finexa — Sistem Keuangan Grup (v2.1)
+# Finexa — Sistem Keuangan Grup (v3.0.4)
 
-Sistem keuangan harian untuk **Management Satu Atap (MSA)** sebagai perusahaan induk dan 4 perusahaan turunan:
-PT Rasi Bintang Perkasa, PT Jaringan Fiberone Indonesia, PT Sinergi Mitra Telekomunikasi (Sigmatel), dan PT Fiber Store Indonesia.
+Sistem keuangan harian untuk **Management Satu Atap (MSA)** sebagai perusahaan induk dan 5 perusahaan turunan:
+PT Rasi Bintang Perkasa, PT Jaringan Fiberone Indonesia, PT Sinergi Mitra Telekomunikasi (Sigmatel), PT Fiber Store Indonesia, dan PT Antares.
 Setiap perusahaan mencatat transaksi kas harian; MSA melihat rekapitulasi seluruh perusahaan setiap hari.
 
 Teknologi sama dengan StarOps: Laravel 13 · PHP 8.3+ · Tailwind 4 · MariaDB/MySQL di **server database terpisah**.
@@ -26,6 +26,18 @@ Teknologi sama dengan StarOps: Laravel 13 · PHP 8.3+ · Tailwind 4 · MariaDB/M
 - Bagan Akun (kategori) seragam untuk seluruh grup, dikelola MSA.
 
 **Master** (mengikuti StarOps): Pengguna berjenjang, Struktur Divisi + bagan organisasi, Perusahaan, Logo & Kop, Tema warna per perusahaan, Kebijakan Akses (matriks level, diatur Super Admin).
+
+## Yang baru di v3.0 (Tahap 1: pembukuan double-entry + tampilan ruang kerja)
+- **5 PT**: Antares (PT5) ditambahkan. Status **PKP** per PT (PKP: Rasi Bintang, Sigmatel, Fiber Store; non-PKP: Fiberone, Antares), prefiks dokumen & persentase kepemilikan MSA.
+- **Bagan akun grup bertingkat** (aset, liabilitas, ekuitas, pendapatan, beban; akun induk, kas & bank, afiliasi, kontra) — satu untuk semua PT, tanpa akun ganda per cabang.
+- **Jurnal Umum** (draf → posting → batal dengan alasan), wajib seimbang, akun afiliasi wajib PT lawan, **Riwayat Jurnal** (jejak audit).
+- **Transaksi kas otomatis menjadi jurnal** saat disetujui (`J` + nomor bukti); berubah/ditolak/dihapus → jurnal ikut berubah/batal.
+- **Saldo Awal** per PT (kas dari rekening + akun neraca lain, selisih ke 3-1015 Ekuitas Saldo Awal).
+- **Buku Besar** (saldo berjalan) dan **Neraca Saldo** (per PT, atau semua PT berdampingan + total grup saat "Semua PT · Konsolidasi"), ekspor CSV.
+- **Tutup Buku Bulanan** per PT: Terbuka → Ditutup → Dikunci final; status semua PT untuk MSA.
+- **Pengaturan 3 tingkat**: dikunci grup · default grup (PT boleh mengubah, MSA bisa mengunci) · per perusahaan.
+- **Tampilan baru** (v3.0.4): rel ikon gelap di kiri; klik ikon modul membuka panel ubin berwarna (hijau = alur bernomor, biru = kontrol/laporan, kuning = master, ungu = lainnya), **tab ruang kerja** (halaman yang dibuka tetap jadi tab), pemilih entitas, cari menu **Ctrl+K**. Mode gelap dihapus (v3.0.3). Huruf: Figtree (v3.0.4).
+- Upgrade dari v2.x: migrasi `2027_01_01_000001_finexa_v3_ledger`; data demo sebaiknya `migrate:fresh --seed`. Data asli: `php artisan finexa:ledger-sync --opening`.
 
 ## Yang baru di v2.1
 - Nama sistem diganti menjadi **Finexa** (sebelumnya FinStar). Folder aplikasi `/var/www/finexa`, database bawaan `finexa`, akun contoh `@finexa.local`, perintah `php artisan finexa:db-check`.

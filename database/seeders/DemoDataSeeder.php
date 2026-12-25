@@ -9,10 +9,11 @@ use App\Models\DailyClosing;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Support\Finance;
+use App\Support\Ledger;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 
-/** Data contoh transaksi harian ±2 bulan untuk 4 perusahaan (hanya bila tabel transaksi masih kosong). */
+/** Data contoh transaksi harian ±2 bulan untuk 5 perusahaan (hanya bila tabel transaksi masih kosong). */
 class DemoDataSeeder extends Seeder
 {
     public function run(): void
@@ -22,32 +23,32 @@ class DemoDataSeeder extends Seeder
         }
         mt_srand(20261213);
         $acc = Account::pluck('id', 'code');
-        $scale = ['PT1' => 1.0, 'PT2' => 0.6, 'PT3' => 0.8, 'PT4' => 0.45];
+        $scale = ['PT1' => 1.0, 'PT2' => 0.6, 'PT3' => 0.8, 'PT4' => 0.45, 'PT5' => 0.25];
         $income = [
             // [kode akun, uraian, pihak, min, max (juta), bobot]
-            ['4-1100', 'Pembayaran tagihan internet pelanggan', ['Pelanggan Retail', 'PT Sumber Rejeki', 'CV Maju Jaya', 'Hotel Grand Klaten', 'RS Islam Klaten', 'Pelanggan Rumahan'], 1, 9, 6],
-            ['4-1200', 'Biaya pasang baru & aktivasi', ['Pelanggan Baru', 'Perumahan Griya Asri', 'Toko Sinar Abadi'], 0.5, 6, 2],
-            ['4-1300', 'Penjualan perangkat (router/ONT)', ['Mitra Reseller', 'Pelanggan Retail'], 1, 12, 1],
-            ['4-1400', 'Termin proyek jaringan', ['Pemkab Klaten', 'PT Telkom Akses', 'Dinas Kominfo'], 20, 80, 0.25],
-            ['4-1500', 'Sewa backbone / IP transit mitra', ['ISP Mitra Solo', 'ISP Mitra Boyolali'], 8, 40, 0.5],
+            ['4-1012', 'Pembayaran tagihan internet pelanggan', ['Pelanggan Retail', 'PT Sumber Rejeki', 'CV Maju Jaya', 'Hotel Grand Klaten', 'RS Islam Klaten', 'Pelanggan Rumahan'], 1, 9, 6],
+            ['4-1012', 'Biaya pasang baru & aktivasi', ['Pelanggan Baru', 'Perumahan Griya Asri', 'Toko Sinar Abadi'], 0.5, 6, 2],
+            ['4-1011', 'Penjualan perangkat (router/ONT)', ['Mitra Reseller', 'Pelanggan Retail'], 1, 12, 1],
+            ['4-1015', 'Termin proyek jaringan', ['Pemkab Klaten', 'PT Telkom Akses', 'Dinas Kominfo'], 20, 80, 0.25],
+            ['4-1015', 'Sewa backbone / IP transit mitra', ['ISP Mitra Solo', 'ISP Mitra Boyolali'], 8, 40, 0.5],
         ];
         $expense = [
-            ['5-1100', 'Pembayaran bandwidth upstream', ['PT Lintas Data Nusantara', 'PT Indonesia Comnets'], 20, 90, 0.25],
-            ['5-1200', 'Pembelian material FO & perangkat', ['Toko Kabel Jaya', 'PT Fiber Optik Prima', 'Distributor Router'], 2, 30, 1.2],
-            ['5-1300', 'Biaya teknisi instalasi lapangan', ['Tim Teknisi Lapangan', 'Mitra Instalasi'], 0.5, 8, 1.5],
-            ['6-2300', 'Transport & uang makan teknisi', ['Karyawan'], 0.15, 2, 2],
-            ['6-2400', 'BBM kendaraan operasional', ['SPBU Pertamina'], 0.2, 1.8, 1.5],
-            ['6-2500', 'Pembelian ATK & perlengkapan', ['Toko ATK Sentosa'], 0.1, 1.5, 0.6],
-            ['6-2600', 'Perbaikan jaringan / penggantian perangkat', ['Tim NOC', 'Vendor Perangkat'], 0.5, 10, 0.8],
-            ['6-2700', 'Iklan & promosi media sosial', ['Meta Ads', 'Percetakan Brosur'], 0.5, 6, 0.4],
-            ['6-2200', 'Tagihan listrik POP & kantor', ['PLN'], 2, 15, 0.15],
-            ['6-3200', 'Biaya administrasi bank', ['Bank'], 0.01, 0.2, 0.3],
+            ['5-1030', 'Pembayaran bandwidth upstream', ['PT Lintas Data Nusantara', 'PT Indonesia Comnets'], 20, 90, 0.25],
+            ['5-1020', 'Pembelian material FO & perangkat', ['Toko Kabel Jaya', 'PT Fiber Optik Prima', 'Distributor Router'], 2, 30, 1.2],
+            ['5-1050', 'Biaya teknisi instalasi lapangan', ['Tim Teknisi Lapangan', 'Mitra Instalasi'], 0.5, 8, 1.5],
+            ['5-2034', 'Transport & uang makan teknisi', ['Karyawan'], 0.15, 2, 2],
+            ['5-2012', 'BBM kendaraan operasional', ['SPBU Pertamina'], 0.2, 1.8, 1.5],
+            ['5-2015', 'Pembelian ATK & perlengkapan', ['Toko ATK Sentosa'], 0.1, 1.5, 0.6],
+            ['5-2028', 'Perbaikan jaringan / penggantian perangkat', ['Tim NOC', 'Vendor Perangkat'], 0.5, 10, 0.8],
+            ['5-2023', 'Iklan & promosi media sosial', ['Meta Ads', 'Percetakan Brosur'], 0.5, 6, 0.4],
+            ['5-2016', 'Tagihan listrik POP & kantor', ['PLN'], 2, 15, 0.15],
+            ['5-3012', 'Biaya administrasi bank', ['Bank'], 0.01, 0.2, 0.3],
         ];
         $monthly = [ // dibayar tanggal tertentu
-            [1, '6-1100', 'Pembayaran gaji karyawan', 'Karyawan', 80],
-            [10, '6-1200', 'Iuran BPJS karyawan', 'BPJS', 14],
-            [5, '6-2100', 'Sewa kantor & tiang', 'Pemilik Gedung / PLN Tiang', 22],
-            [15, '6-3100', 'Setoran pajak PPh & PPN', 'Kas Negara', 35],
+            [1, '5-2011', 'Pembayaran gaji karyawan', 'Karyawan', 80],
+            [10, '5-2021', 'Iuran BPJS karyawan', 'BPJS', 14],
+            [5, '5-2020', 'Sewa kantor & tiang', 'Pemilik Gedung / PLN Tiang', 22],
+            [15, '5-2033', 'Setoran pajak PPh & PPN', 'Kas Negara', 35],
         ];
 
         $start = now()->subMonthsNoOverflow(2)->startOfMonth();
@@ -113,12 +114,12 @@ class DemoDataSeeder extends Seeder
                 $nOut = $weekend ? mt_rand(1, 2) : mt_rand(2, 5);
                 for ($i = 0; $i < $nIn; $i++) {
                     [$code, $desc, $parties, $min, $max] = $pick($income);
-                    $target = $code === '4-1100' && mt_rand(0, 2) === 0 && $cash->has('QRIS') ? $cash['QRIS'] : ($code === '4-1300' && mt_rand(0, 1) ? $kas : $recv);
+                    $target = $desc === 'Pembayaran tagihan internet pelanggan' && mt_rand(0, 2) === 0 && $cash->has('QRIS') ? $cash['QRIS'] : ($code === '4-1011' && mt_rand(0, 1) ? $kas : $recv);
                     $add($d, 'in', $code, $target, mt_rand((int) ($min * 1000), (int) ($max * 1000)) * 1000 * $k, $desc, $parties[array_rand($parties)]);
                 }
                 for ($i = 0; $i < $nOut; $i++) {
                     [$code, $desc, $parties, $min, $max] = $pick($expense);
-                    $from = in_array($code, ['6-2300', '6-2400', '6-2500']) ? $kas : $ops;
+                    $from = in_array($code, ['5-2034', '5-2012', '5-2015']) ? $kas : $ops;
                     $add($d, 'out', $code, $from, mt_rand((int) ($min * 1000), (int) ($max * 1000)) * 1000 * $k, $desc, $parties[array_rand($parties)]);
                 }
                 foreach ($monthly as [$day, $code, $desc, $party, $amt]) {
@@ -141,6 +142,14 @@ class DemoDataSeeder extends Seeder
             foreach (array_chunk($rows, 200) as $chunk) {
                 Transaction::insert($chunk);
             }
+
+            // Buku besar: saldo awal (dari saldo awal rekening) + jurnal otomatis seluruh transaksi kas
+            $opening = Ledger::saveDraft($company, [
+                'date' => $start->copy()->subDay()->toDateString(), 'memo' => 'Saldo awal '.$company->shortName(), 'source' => 'opening',
+                'lines' => Ledger::openingLines($company, []),
+            ], null, $approver);
+            Ledger::post($opening, $approver);
+            Ledger::rebuildCashJournals($company->id);
 
             // Tutup buku: semua hari sebelum kemarin; kemarin hanya sebagian perusahaan
             $closeUntil = in_array($company->code, ['PT1', 'PT3']) ? $today->copy()->subDay() : $today->copy()->subDays(2);

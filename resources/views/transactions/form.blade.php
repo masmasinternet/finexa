@@ -29,8 +29,9 @@
                 <select name="to_cash_account_id" class="input"><option value="">— pilih —</option>@foreach($cashAccounts as $c)<option value="{{ $c->id }}" @selected(old('to_cash_account_id', $tx->to_cash_account_id) == $c->id)>{{ $c->label() }}</option>@endforeach</select></div>
             <div data-show="in out"><label class="label">Akun / kategori *</label>
                 <select name="account_id" class="input"><option value="">— pilih —</option>
-                    @foreach(['income' => 'Pendapatan / Penerimaan', 'expense' => 'Beban / Pengeluaran'] as $at => $albl)
-                        <optgroup label="{{ $albl }}" data-acc-type="{{ $at === 'income' ? 'in' : 'out' }}">
+                    @foreach(['income' => ['Pendapatan', 'in'], 'expense' => ['Beban', 'out'], 'asset' => ['Aset (mis. piutang, persediaan, aset tetap)', 'in out'], 'liability' => ['Liabilitas (mis. utang, uang muka, pajak)', 'in out'], 'equity' => ['Ekuitas (modal, prive)', 'in out']] as $at => [$albl, $dir])
+                        @continue(empty($accounts[$at]))
+                        <optgroup label="{{ $albl }}" data-acc-type="{{ $dir }}">
                             @foreach($accounts[$at] ?? [] as $a)<option value="{{ $a->id }}" @selected(old('account_id', $tx->account_id) == $a->id)>{{ $a->label() }}</option>@endforeach
                         </optgroup>
                     @endforeach
@@ -71,7 +72,7 @@
         form.querySelector('[data-label-cash]').textContent = labels[t][0];
         form.querySelector('[data-label-party]').textContent = labels[t][1];
         const sel = form.querySelector('select[name=account_id]');
-        sel.querySelectorAll('optgroup').forEach((g) => { g.hidden = g.dataset.accType !== t; g.querySelectorAll('option').forEach((o) => o.disabled = g.dataset.accType !== t); });
+        sel.querySelectorAll('optgroup').forEach((g) => { const ok = g.dataset.accType.split(' ').includes(t); g.hidden = !ok; g.querySelectorAll('option').forEach((o) => o.disabled = !ok); });
         if (sel.selectedOptions[0]?.disabled) sel.value = '';
     };
     form.querySelectorAll('input[name=type]').forEach((r) => r.addEventListener('change', apply));

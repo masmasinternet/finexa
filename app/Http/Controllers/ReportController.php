@@ -112,14 +112,18 @@ class ReportController extends Controller
     {
         $company = Access::company();
         [$from, $to] = $this->period($request);
-        $byAccount = Finance::totalsByAccount([$company->id], $from, $to);
+        // Penerimaan = transaksi kas masuk, pengeluaran = kas keluar (dikelompokkan per akun lawan).
+        $by = Finance::totalsByAccountType([$company->id], $from, $to);
         $lines = ['income' => [], 'expense' => []];
         $totals = ['income' => 0.0, 'expense' => 0.0];
-        foreach (Account::orderBy('code')->get() as $a) {
-            $v = $byAccount[$a->id][$company->id] ?? 0;
-            if ($v || $request->boolean('all')) {
-                $lines[$a->type][] = ['account' => $a, 'total' => $v];
-                $totals[$a->type] += $v;
+        foreach (Account::where('is_header', false)->where('is_cash', false)->orderBy('code')->get() as $a) {
+            foreach (['in' => 'income', 'out' => 'expense'] as $tt => $key) {
+                $v = $by[$tt][$a->id][$company->id] ?? 0;
+                $default = ($key === 'income' && $a->type === 'income') || ($key === 'expense' && $a->type === 'expense');
+                if ($v || ($request->boolean('all') && $default)) {
+                    $lines[$key][] = ['account' => $a, 'total' => $v];
+                    $totals[$key] += $v;
+                }
             }
         }
         $opening = Finance::balance($company->id, $from->copy()->subDay());

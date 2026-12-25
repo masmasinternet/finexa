@@ -21,7 +21,7 @@
                         @unless($a->is_active)<span class="badge bg-slate-100 text-slate-600 ring-slate-200 ml-auto">Nonaktif</span>@endunless
                     </div>
                     <div class="text-2xl font-bold tabular-nums {{ $a->bal < 0 ? 'text-red-600' : 'text-navy-900' }}">{{ Finance::rupiah($a->bal) }}</div>
-                    <div class="text-xs text-slate-500">{{ $a->bank_name }}{{ $a->account_number ? ' · '.$a->account_number : '' }}{{ $a->account_holder ? ' · a.n. '.$a->account_holder : '' }}<br>Saldo awal {{ Finance::rupiah($a->opening_balance) }} per {{ $a->opening_date->translatedFormat('d M Y') }}</div>
+                    <div class="text-xs text-slate-500">{{ $a->bank_name }}{{ $a->account_number ? ' · '.$a->account_number : '' }}{{ $a->account_holder ? ' · a.n. '.$a->account_holder : '' }}<br>Saldo awal {{ Finance::rupiah($a->opening_balance) }} per {{ $a->opening_date->translatedFormat('d M Y') }}@php $gl = \App\Support\Ledger::cashGlAccount($a); @endphp<br>Buku besar: <b>{{ $gl?->code }} {{ $gl?->name }}</b>{{ $a->account_id ? '' : ' (default)' }}</div>
                     <div class="flex gap-2">
                         <a href="{{ route('cashbook', ['cash_account_id' => $a->id]) }}" class="btn btn-soft btn-sm"><x-icon name="book" class="w-4 h-4" /> Mutasi</a>
                         @if($canManage)<button class="btn btn-outline btn-sm" data-toggle="#ca-{{ $a->id }}">Ubah</button>@endif
@@ -32,6 +32,7 @@
                     @foreach($field($a) as [$n, $l, $v, $ph])<div class="{{ $n === 'name' ? 'col-span-2' : '' }}"><label class="label">{{ $l }}</label><input name="{{ $n }}" value="{{ $v }}" class="input" placeholder="{{ $ph }}" @required(str_ends_with($l, '*'))></div>@endforeach
                     <div><label class="label">Jenis</label><select name="type" class="input">@foreach(Options::CASH_TYPE as $k => $v)<option value="{{ $k }}" @selected($a->type === $k)>{{ $v }}</option>@endforeach</select></div>
                     <div><label class="label">Saldo awal</label><input name="opening_balance" value="{{ Finance::num($a->opening_balance) }}" class="input" data-money="signed"></div>
+                    <div><label class="label">Akun buku besar</label><select name="account_id" class="input"><option value="">Default sesuai jenis</option>@foreach($glAccounts as $g)<option value="{{ $g->id }}" @selected($a->account_id === $g->id)>{{ $g->code }} · {{ $g->name }}</option>@endforeach</select></div>
                     <div><label class="label">Per tanggal</label><input type="date" name="opening_date" value="{{ $a->opening_date->toDateString() }}" class="input"></div>
                     <label class="flex items-center gap-2 text-sm col-span-2"><input type="hidden" name="is_active" value="0"><input type="checkbox" name="is_active" value="1" @checked($a->is_active)> Aktif</label>
                     <button class="btn btn-primary btn-sm col-span-2">Simpan</button>
@@ -49,6 +50,7 @@
             @foreach($field() as [$n, $l, $v, $ph])<div class="{{ $n === 'name' ? 'col-span-2' : '' }}"><label class="label">{{ $l }}</label><input name="{{ $n }}" class="input" placeholder="{{ $ph }}" @required(str_ends_with($l, '*'))></div>@endforeach
             <div><label class="label">Jenis</label><select name="type" class="input">@foreach(Options::CASH_TYPE as $k => $v)<option value="{{ $k }}" @selected($k === 'bank')>{{ $v }}</option>@endforeach</select></div>
             <div><label class="label">Saldo awal</label><input name="opening_balance" value="0" class="input" data-money="signed"></div>
+            <div><label class="label">Akun buku besar</label><select name="account_id" class="input"><option value="">Default sesuai jenis</option>@foreach($glAccounts as $g)<option value="{{ $g->id }}">{{ $g->code }} · {{ $g->name }}</option>@endforeach</select></div>
             <div class="col-span-2"><label class="label">Saldo awal per tanggal</label><input type="date" name="opening_date" value="{{ now()->startOfMonth()->toDateString() }}" class="input"></div>
             <button class="btn btn-primary col-span-2">Tambah</button>
         </div>

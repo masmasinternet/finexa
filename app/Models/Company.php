@@ -10,11 +10,11 @@ class Company extends Model
 {
     use HasUlids;
 
-    protected $fillable = ['code', 'name', 'short_name', 'is_holding', 'npwp', 'theme', 'address', 'phone', 'email', 'email_domains', 'allow_registration', 'is_active', 'logo_path', 'letterhead_path', 'letterhead_top', 'letterhead_bottom'];
+    protected $fillable = ['code', 'name', 'short_name', 'is_holding', 'npwp', 'is_pkp', 'ownership_pct', 'doc_prefix', 'theme', 'address', 'phone', 'email', 'email_domains', 'allow_registration', 'is_active', 'logo_path', 'letterhead_path', 'letterhead_top', 'letterhead_bottom'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'is_holding' => 'boolean', 'allow_registration' => 'boolean'];
+        return ['is_active' => 'boolean', 'is_holding' => 'boolean', 'allow_registration' => 'boolean', 'is_pkp' => 'boolean', 'ownership_pct' => 'decimal:2'];
     }
 
     public function logoUrl(): string

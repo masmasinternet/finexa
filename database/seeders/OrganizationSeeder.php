@@ -8,17 +8,18 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**
- * Struktur grup Finexa: 1 induk (Management Satu Atap) + 4 perusahaan turunan.
+ * Struktur grup Finexa: 1 induk (Management Satu Atap) + 5 perusahaan turunan (Rasi Bintang, Fiberone, Sigmatel, Fiber Store, Antares).
  * Password awal semua user: DEFAULT_PASSWORD di .env (bawaan: Password123!)
  */
 class OrganizationSeeder extends Seeder
 {
     protected array $companies = [
         ['code' => 'MSA', 'name' => 'Management Satu Atap', 'short_name' => 'MSA', 'is_holding' => true, 'theme' => 'msa', 'address' => 'Jl. H Samanhudi No 17, Karang Baru, Mojayan, Kec. Klaten Tengah, Kabupaten Klaten, Jawa Tengah 57416'],
-        ['code' => 'PT1', 'name' => 'PT Rasi Bintang Perkasa', 'short_name' => 'Rasi Bintang', 'theme' => 'rasibintang', 'address' => 'Jl. H Samanhudi No 17, Karang Baru, Mojayan, Kec. Klaten Tengah, Kabupaten Klaten, Jawa Tengah 57416', 'phone' => '(0272) 3392052', 'email' => 'info@rasibintang.net.id'],
-        ['code' => 'PT2', 'name' => 'PT Jaringan Fiberone Indonesia', 'short_name' => 'Fiberone', 'theme' => 'fiberone'],
-        ['code' => 'PT3', 'name' => 'PT Sinergi Mitra Telekomunikasi', 'short_name' => 'Sigmatel', 'theme' => 'sigmatel'],
-        ['code' => 'PT4', 'name' => 'PT Fiber Store Indonesia', 'short_name' => 'Fiber Store', 'theme' => 'fiberstore'],
+        ['code' => 'PT1', 'name' => 'PT Rasi Bintang Perkasa', 'short_name' => 'Rasi Bintang', 'is_pkp' => true, 'doc_prefix' => 'RBP', 'theme' => 'rasibintang', 'address' => 'Jl. H Samanhudi No 17, Karang Baru, Mojayan, Kec. Klaten Tengah, Kabupaten Klaten, Jawa Tengah 57416', 'phone' => '(0272) 3392052', 'email' => 'info@rasibintang.net.id'],
+        ['code' => 'PT2', 'name' => 'PT Jaringan Fiberone Indonesia', 'short_name' => 'Fiberone', 'is_pkp' => false, 'doc_prefix' => 'F1', 'theme' => 'fiberone'],
+        ['code' => 'PT3', 'name' => 'PT Sinergi Mitra Telekomunikasi', 'short_name' => 'Sigmatel', 'is_pkp' => true, 'doc_prefix' => 'SIG', 'theme' => 'sigmatel'],
+        ['code' => 'PT4', 'name' => 'PT Fiber Store Indonesia', 'short_name' => 'Fiber Store', 'is_pkp' => true, 'doc_prefix' => 'FS', 'theme' => 'fiberstore'],
+        ['code' => 'PT5', 'name' => 'PT Antares', 'short_name' => 'Antares', 'is_pkp' => false, 'doc_prefix' => 'ANT', 'theme' => 'antares'],
     ];
 
     /** [kode, nama, tipe, kode induk] */
@@ -80,7 +81,7 @@ class OrganizationSeeder extends Seeder
 
         $people = [['MSA', $this->msaPeople], ['PT1', $this->pt1People]];
         // Perusahaan lain: direktur, manager keuangan, lead akuntansi, kasir
-        foreach (['PT2', 'PT3', 'PT4'] as $code) {
+        foreach (['PT2', 'PT3', 'PT4', 'PT5'] as $code) {
             $s = strtolower($code);
             $short = $byCode[$code]->shortName();
             $people[] = [$code, [

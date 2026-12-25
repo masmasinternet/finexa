@@ -12,7 +12,7 @@
     <table class="table">
         <thead><tr><th>Akun</th>@foreach($companies as $c)<th class="text-right">{{ $c->shortName() }}</th>@endforeach<th class="text-right">Total Grup</th></tr></thead>
         @foreach(['income' => ['Penerimaan', 'amt-in'], 'expense' => ['Pengeluaran', 'amt-out']] as $type => [$label, $cls])
-            @php $sub = collect($lines)->filter(fn ($l) => $l['account']->type === $type); @endphp
+            @php $sub = collect($lines)->filter(fn ($l) => $l['kind'] === $type); @endphp
             <tbody>
                 <tr class="bg-navy-50/50"><td colspan="{{ $companies->count() + 2 }}" class="font-semibold text-navy-900 text-xs uppercase tracking-wider">{{ $label }}</td></tr>
                 @forelse($sub as $l)

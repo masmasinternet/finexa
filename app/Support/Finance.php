@@ -148,9 +148,29 @@ class Finance
         return $out;
     }
 
+    /** Total per jenis transaksi (in/out) per akun per perusahaan: ['in' => [account_id => [company_id => total]], 'out' => …]. */
+    public static function totalsByAccountType(array $companyIds, $from, $to): array
+    {
+        $rows = Transaction::query()
+            ->selectRaw('type, account_id, company_id, sum(amount) as total')
+            ->whereIn('company_id', $companyIds)->where('status', 'approved')->whereIn('type', ['in', 'out'])->whereNotNull('account_id')
+            ->whereDate('date', '>=', Carbon::parse($from)->toDateString())->whereDate('date', '<=', Carbon::parse($to)->toDateString())
+            ->groupBy('type', 'account_id', 'company_id')->get();
+        $out = ['in' => [], 'out' => []];
+        foreach ($rows as $r) {
+            $out[$r->type][$r->account_id][$r->company_id] = (float) $r->total;
+        }
+
+        return $out;
+    }
+
     /** Apakah tanggal tsb sudah ditutup (tutup buku harian) untuk perusahaan. */
     public static function isClosed(string $companyId, $date): bool
     {
+        if (Ledger::isPeriodClosed($companyId, $date)) {
+            return true; // tutup buku bulanan
+        }
+
         return DailyClosing::where('company_id', $companyId)->whereDate('date', Carbon::parse($date)->toDateString())->exists();
     }
 

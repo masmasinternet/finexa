@@ -32,6 +32,14 @@ class Policy
         'closing.close' => ['Tutup Buku Harian', 'Menutup buku harian', 'Mengunci transaksi tanggal tsb & mengirim angka ke rekap MSA.', Level::LEAD],
         'closing.reopen' => ['Tutup Buku Harian', 'Membuka kembali tanggal yang sudah ditutup', 'Untuk koreksi; rekap MSA ikut berubah.', Level::MANAGER],
 
+        // Pembukuan (v3)
+        'journal.create' => ['Pembukuan', 'Membuat & mengubah draf jurnal umum', 'Termasuk saldo awal. Draf belum memengaruhi buku besar.', Level::STAFF],
+        'journal.post' => ['Pembukuan', 'Memposting jurnal ke buku besar', 'Jurnal harus seimbang (debit = kredit) dan periodenya masih terbuka.', Level::LEAD],
+        'journal.void' => ['Pembukuan', 'Membatalkan jurnal yang sudah diposting', 'Wajib alasan; jurnal tetap tersimpan dengan status Dibatalkan.', Level::MANAGER],
+        'period.close' => ['Pembukuan', 'Menutup buku bulanan', 'Setelah ditutup, transaksi & jurnal bulan tsb tidak bisa diubah.', Level::MANAGER],
+        'period.reopen' => ['Pembukuan', 'Membuka kembali / mengunci periode bulanan', 'Periode yang dikunci final hanya bisa dibuka Super Admin.', Level::DIRECTOR],
+        'settings.company' => ['Pengaturan', 'Mengubah pengaturan perusahaan', 'Mengubah nilai yang boleh disesuaikan per perusahaan (tidak dikunci grup).', Level::MANAGER],
+
         // Master & laporan
         'cash.manage' => ['Master Keuangan', 'Mengelola rekening kas & bank', 'Tambah/ubah rekening dan saldo awal perusahaan.', Level::MANAGER],
         'master.accounts' => ['Master Keuangan', 'Mengelola bagan akun (kategori) grup', 'Hanya pengguna MSA; berlaku untuk seluruh perusahaan.', Level::MANAGER],

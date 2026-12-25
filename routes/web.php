@@ -9,6 +9,11 @@ use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ConsolidationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DivisionController;
+use App\Http\Controllers\JournalController;
+use App\Http\Controllers\LedgerController;
+use App\Http\Controllers\OpeningController;
+use App\Http\Controllers\PeriodController;
+use App\Http\Controllers\SettingController;
 use App\Http\Controllers\PolicyController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
@@ -57,6 +62,26 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/laporan/arus-kas', [ReportController::class, 'cashflow'])->name('reports.cashflow');
     Route::get('/laporan/arus-kas/ekspor', [ReportController::class, 'cashflowExport'])->name('reports.cashflow.export');
     Route::get('/laporan/harian', [ReportController::class, 'daily'])->name('reports.daily');
+
+    // Pembukuan (v3): jurnal umum, saldo awal, buku besar, neraca saldo, tutup buku bulanan, pengaturan
+    Route::get('/jurnal', [JournalController::class, 'index'])->name('journals.index');
+    Route::get('/jurnal/baru', [JournalController::class, 'create'])->name('journals.create');
+    Route::get('/jurnal/riwayat', [JournalController::class, 'history'])->name('journals.history');
+    Route::post('/jurnal', [JournalController::class, 'store'])->name('journals.store');
+    Route::get('/jurnal/{journal}', [JournalController::class, 'show'])->name('journals.show');
+    Route::get('/jurnal/{journal}/ubah', [JournalController::class, 'edit'])->name('journals.edit');
+    Route::put('/jurnal/{journal}', [JournalController::class, 'update'])->name('journals.update');
+    Route::delete('/jurnal/{journal}', [JournalController::class, 'destroy'])->name('journals.destroy');
+    Route::post('/jurnal/{journal}/posting', [JournalController::class, 'post'])->name('journals.post');
+    Route::post('/jurnal/{journal}/batal', [JournalController::class, 'void'])->name('journals.void');
+    Route::get('/saldo-awal', [OpeningController::class, 'edit'])->name('opening.edit');
+    Route::put('/saldo-awal', [OpeningController::class, 'update'])->name('opening.update');
+    Route::get('/buku-besar', [LedgerController::class, 'book'])->name('ledger.book');
+    Route::get('/neraca-saldo', [LedgerController::class, 'trial'])->name('ledger.trial');
+    Route::get('/tutup-buku-bulanan', [PeriodController::class, 'index'])->name('periods.index');
+    Route::post('/tutup-buku-bulanan', [PeriodController::class, 'update'])->name('periods.update');
+    Route::get('/pengaturan', [SettingController::class, 'index'])->name('settings.index');
+    Route::put('/pengaturan', [SettingController::class, 'update'])->name('settings.update');
 
     // Konsolidasi MSA
     Route::get('/konsolidasi', [ConsolidationController::class, 'daily'])->name('consolidation.daily');

@@ -46,7 +46,7 @@ class FinexaTest extends TestCase
     public function test_group_structure_seeded(): void
     {
         $this->assertTrue($this->pt('MSA')->is_holding);
-        $this->assertCount(4, Company::subsidiaries());
+        $this->assertCount(5, Company::subsidiaries());
         $this->assertGreaterThan(20, \App\Models\Account::count());
         $this->assertGreaterThan(0, Transaction::count());
     }
@@ -112,7 +112,7 @@ class FinexaTest extends TestCase
         $this->as('mashitoh');
         $this->post('/transaksi', [
             'type' => 'out', 'date' => now()->toDateString(), 'cash_account_id' => $acc->id,
-            'account_id' => \App\Models\Account::where('code', '6-2500')->value('id'),
+            'account_id' => \App\Models\Account::where('code', '5-2015')->value('id'),
             'amount' => '1.250.000', 'description' => 'Beli kertas & tinta', 'counterparty' => 'Toko ATK',
             'attachment' => UploadedFile::fake()->image('nota.jpg'),
         ])->assertRedirect();
@@ -156,14 +156,14 @@ class FinexaTest extends TestCase
         // transfer ke rekening yang sama ditolak
         $this->post('/transaksi', ['type' => 'transfer', 'date' => now()->toDateString(), 'cash_account_id' => $from->id, 'to_cash_account_id' => $from->id, 'amount' => '1000', 'description' => 'x'])->assertSessionHasErrors('to_cash_account_id');
         // akun harus sesuai jenis (kas masuk tidak boleh pakai akun beban)
-        $this->post('/transaksi', ['type' => 'in', 'date' => now()->toDateString(), 'cash_account_id' => $from->id, 'account_id' => \App\Models\Account::where('type', 'expense')->value('id'), 'amount' => '1000', 'description' => 'x'])->assertSessionHasErrors('account_id');
+        $this->post('/transaksi', ['type' => 'in', 'date' => now()->toDateString(), 'cash_account_id' => $from->id, 'account_id' => \App\Models\Account::postable()->where('type', 'expense')->value('id'), 'amount' => '1000', 'description' => 'x'])->assertSessionHasErrors('account_id');
     }
 
     public function test_cannot_use_other_company_cash_account(): void
     {
         $other = CashAccount::where('company_id', $this->pt('PT2')->id)->first();
         $this->as('nessa');
-        $this->post('/transaksi', ['type' => 'in', 'date' => now()->toDateString(), 'cash_account_id' => $other->id, 'account_id' => \App\Models\Account::where('type', 'income')->value('id'), 'amount' => '1000', 'description' => 'x'])
+        $this->post('/transaksi', ['type' => 'in', 'date' => now()->toDateString(), 'cash_account_id' => $other->id, 'account_id' => \App\Models\Account::postable()->where('type', 'income')->value('id'), 'amount' => '1000', 'description' => 'x'])
             ->assertSessionHasErrors('cash_account_id');
         $foreign = Transaction::where('company_id', $this->pt('PT2')->id)->first();
         $this->get('/transaksi/'.$foreign->id)->assertNotFound();
@@ -175,7 +175,7 @@ class FinexaTest extends TestCase
         $date = now()->toDateString();
         $acc = CashAccount::where('company_id', $pt1->id)->first();
         $this->as('mashitoh');
-        $this->post('/transaksi', ['type' => 'in', 'date' => $date, 'cash_account_id' => $acc->id, 'account_id' => \App\Models\Account::where('type', 'income')->value('id'), 'amount' => '750000', 'description' => 'Tagihan pelanggan'])->assertRedirect();
+        $this->post('/transaksi', ['type' => 'in', 'date' => $date, 'cash_account_id' => $acc->id, 'account_id' => \App\Models\Account::postable()->where('type', 'income')->value('id'), 'amount' => '750000', 'description' => 'Tagihan pelanggan'])->assertRedirect();
         $this->as('nessa');
         // masih ada transaksi menunggu → tidak boleh tutup
         if (Transaction::where('company_id', $pt1->id)->whereDate('date', $date)->whereIn('status', ['submitted', 'draft'])->exists()) {
@@ -188,7 +188,7 @@ class FinexaTest extends TestCase
         $this->assertEquals(round(Finance::balance($pt1->id, $date), 2), round((float) $closing->closing, 2));
 
         // tanggal terkunci
-        $this->post('/transaksi', ['type' => 'out', 'date' => $date, 'cash_account_id' => $acc->id, 'account_id' => \App\Models\Account::where('type', 'expense')->value('id'), 'amount' => '1000', 'description' => 'x'])->assertSessionHasErrors('date');
+        $this->post('/transaksi', ['type' => 'out', 'date' => $date, 'cash_account_id' => $acc->id, 'account_id' => \App\Models\Account::postable()->where('type', 'expense')->value('id'), 'amount' => '1000', 'description' => 'x'])->assertSessionHasErrors('date');
         $t = Transaction::where('company_id', $pt1->id)->whereDate('date', $date)->first();
         $this->delete('/transaksi/'.$t->id)->assertForbidden();
 

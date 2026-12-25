@@ -11,7 +11,7 @@ class CashAccount extends Model
 {
     use HasUlids;
 
-    protected $fillable = ['company_id', 'code', 'name', 'type', 'bank_name', 'account_number', 'account_holder', 'opening_balance', 'opening_date', 'is_active'];
+    protected $fillable = ['company_id', 'account_id', 'code', 'name', 'type', 'bank_name', 'account_number', 'account_holder', 'opening_balance', 'opening_date', 'is_active'];
 
     protected function casts(): array
     {
@@ -21,6 +21,12 @@ class CashAccount extends Model
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
+    }
+
+    /** Akun buku besar (bagan akun) untuk rekening ini. */
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(Account::class);
     }
 
     /** Saldo sampai dengan akhir tanggal $date (hanya transaksi disetujui). Null = saldo terkini. */

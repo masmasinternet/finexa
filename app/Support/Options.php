@@ -17,7 +17,10 @@ class Options
         'rejected' => 'Ditolak',
     ];
 
-    public const ACCOUNT_TYPE = [
+    public const ACCOUNT_TYPE = Coa::TYPES;
+
+    /** Jenis akun v2 (hanya untuk referensi data lama). */
+    public const ACCOUNT_TYPE_OLD = [
         'income' => 'Pendapatan / Penerimaan',
         'expense' => 'Beban / Pengeluaran',
     ];
