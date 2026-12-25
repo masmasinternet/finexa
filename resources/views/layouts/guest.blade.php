@@ -24,7 +24,8 @@
         </div>
         <div class="relative max-w-lg">
             <div class="text-[13px] font-bold uppercase tracking-[0.16em] text-white/70">Portal Keuangan · Management Satu Atap</div>
-            <h2 class="mt-3 text-[42px] leading-[1.1] font-extrabold tracking-tight text-white">Satu atap untuk kas harian seluruh perusahaan.</h2>
+            <span class="mt-4 inline-block rounded-full bg-accent-400 px-2.5 py-0.5 text-[11px] font-bold text-navy-900">Uji Coba</span>
+            <h2 class="mt-3 text-[42px] leading-[1.1] font-extrabold tracking-tight text-white">Keuangan grup, rapi dalam satu portal.</h2>
             <ul class="mt-8 space-y-3 text-white/90">
                 @foreach(['Kas masuk, kas keluar & pindah buku per perusahaan', 'Persetujuan berjenjang dan tutup buku harian', 'Rekap konsolidasi harian untuk Management Satu Atap'] as $f)
                     <li class="flex items-start gap-3"><span class="mt-0.5 grid place-items-center w-5 h-5 shrink-0 rounded-full bg-white text-brand-700"><x-icon name="check" class="w-3.5 h-3.5" /></span>{{ $f }}</li>
