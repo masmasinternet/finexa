@@ -1,4 +1,4 @@
-# Finexa — Sistem Keuangan Grup (v3.0.4)
+# Finexa — Sistem Keuangan Grup (v3.1)
 
 Sistem keuangan harian untuk **Management Satu Atap (MSA)** sebagai perusahaan induk dan 5 perusahaan turunan:
 PT Rasi Bintang Perkasa, PT Jaringan Fiberone Indonesia, PT Sinergi Mitra Telekomunikasi (Sigmatel), PT Fiber Store Indonesia, dan PT Antares.
@@ -26,6 +26,14 @@ Teknologi sama dengan StarOps: Laravel 13 · PHP 8.3+ · Tailwind 4 · MariaDB/M
 - Bagan Akun (kategori) seragam untuk seluruh grup, dikelola MSA.
 
 **Master** (mengikuti StarOps): Pengguna berjenjang, Struktur Divisi + bagan organisasi, Perusahaan, Logo & Kop, Tema warna per perusahaan, Kebijakan Akses (matriks level, diatur Super Admin).
+
+## Yang baru di v3.1
+- **Logo FX FINEXA** (Finance Exchange Accounting): komponen `<x-fx-mark>` dan `<x-fx-logo>`, file `public/images/logo-finexa*.png`, favicon & ikon aplikasi baru. Halaman masuk bergaya identitas FINEXA (filosofi nama + 5 entitas).
+- Tampilan lebih berdimensi: bar atas & rel navy, tab dan judul halaman lebih tegas.
+- **Bilah info akuntansi** di setiap halaman: periode & statusnya, tahun buku, basis akrual/IDR, PKP, bulan lalu belum ditutup, jurnal draf, menunggu persetujuan, cek debit = kredit.
+- **Beranda**: ringkasan akuntansi (laba rugi bulan ini & tahun berjalan, total aset, rasio lancar & DER, posisi keuangan Aset = Liabilitas + Ekuitas, pendapatan vs beban 6 bulan, peta tutup buku 12 bulan, beban terbesar). Beranda MSA: kinerja per perusahaan. Logika di `App\Support\Insight`.
+- Nama resmi PT5: **PT Antares Bintang Cemerlang** (migrasi `2027_01_01_000002`).
+- v3.1.1: halaman masuk dengan form di tengah, pilih gaya lewat `.env` `FINEXA_LOGIN=gelap|terang|split` (bawaan gelap); daftar entitas di halaman masuk dihapus. v3.1.2: kotak masuk dengan kepala navy, ikon di kolom isian, tombol gradasi, tampilkan password. v3.1.3: latar halaman masuk bervariasi (cahaya, pola titik, watermark FX, gelombang, kartu hiasan bertema akuntansi).
 
 ## Yang baru di v3.0 (Tahap 1: pembukuan double-entry + tampilan ruang kerja)
 - **5 PT**: Antares (PT5) ditambahkan. Status **PKP** per PT (PKP: Rasi Bintang, Sigmatel, Fiber Store; non-PKP: Fiberone, Antares), prefiks dokumen & persentase kepemilikan MSA.

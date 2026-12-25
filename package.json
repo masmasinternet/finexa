@@ -18,6 +18,7 @@
     },
     "dependencies": {
         "@fontsource/figtree": "^6.0.0",
+        "@fontsource/michroma": "^6.0.0",
         "html-to-image": "^1.11.13",
         "jspdf": "^4.2.1"
     }

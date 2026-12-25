@@ -46,6 +46,9 @@
 </div>
 @endif
 
+@include('partials.accounting-overview')
+
+<div class="fx-sec"><span class="fx-sec-title">Kas & bank</span><span class="fx-sec-sub">Transaksi kas yang sudah disetujui</span></div>
 <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
     <div class="card xl:col-span-2">
         <div class="card-header"><span class="card-title">Arus kas 30 hari terakhir</span><a href="{{ route('reports.cashflow') }}" class="text-xs text-brand-600 hover:underline">Arus kas per akun</a></div>

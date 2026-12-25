@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 120" preserveAspectRatio="xMaxYMid slice">
+<g stroke="#2ec4a6" stroke-opacity=".35" stroke-width="1" fill="none">
+<path d="M40 90L120 40L200 70L260 20L330 60L400 30L440 70"/><path d="M120 40L150 110L230 100L260 20"/><path d="M200 70L230 100L330 60L380 110L440 70"/><path d="M330 60L360 0M260 20L300 -10M400 30L430 0"/>
+</g>
+<g fill="#2ec4a6"><circle cx="120" cy="40" r="3" fill-opacity=".45"/><circle cx="200" cy="70" r="2.5" fill-opacity=".4"/><circle cx="260" cy="20" r="3.5" fill-opacity=".5"/><circle cx="330" cy="60" r="4" fill-opacity=".55"/><circle cx="400" cy="30" r="3" fill-opacity=".5"/><circle cx="230" cy="100" r="2.5" fill-opacity=".35"/><circle cx="150" cy="110" r="2" fill-opacity=".3"/><circle cx="380" cy="110" r="2.5" fill-opacity=".35"/><circle cx="40" cy="90" r="2" fill-opacity=".25"/></g>
+</svg>

@@ -128,7 +128,7 @@ return new class extends Migration
         }
         if (! DB::table('companies')->where('code', 'PT5')->exists() && DB::table('companies')->where('is_holding', true)->exists()) {
             DB::table('companies')->insert([
-                'id' => (string) Str::ulid(), 'code' => 'PT5', 'name' => 'PT Antares', 'short_name' => 'Antares',
+                'id' => (string) Str::ulid(), 'code' => 'PT5', 'name' => 'PT Antares Bintang Cemerlang', 'short_name' => 'Antares',
                 'is_holding' => false, 'is_pkp' => false, 'ownership_pct' => 100, 'theme' => 'antares', 'is_active' => true,
                 'letterhead_top' => 40, 'letterhead_bottom' => 25, 'created_at' => $now, 'updated_at' => $now,
             ]);

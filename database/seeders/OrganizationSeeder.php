@@ -19,7 +19,7 @@ class OrganizationSeeder extends Seeder
         ['code' => 'PT2', 'name' => 'PT Jaringan Fiberone Indonesia', 'short_name' => 'Fiberone', 'is_pkp' => false, 'doc_prefix' => 'F1', 'theme' => 'fiberone'],
         ['code' => 'PT3', 'name' => 'PT Sinergi Mitra Telekomunikasi', 'short_name' => 'Sigmatel', 'is_pkp' => true, 'doc_prefix' => 'SIG', 'theme' => 'sigmatel'],
         ['code' => 'PT4', 'name' => 'PT Fiber Store Indonesia', 'short_name' => 'Fiber Store', 'is_pkp' => true, 'doc_prefix' => 'FS', 'theme' => 'fiberstore'],
-        ['code' => 'PT5', 'name' => 'PT Antares', 'short_name' => 'Antares', 'is_pkp' => false, 'doc_prefix' => 'ANT', 'theme' => 'antares'],
+        ['code' => 'PT5', 'name' => 'PT Antares Bintang Cemerlang', 'short_name' => 'Antares', 'is_pkp' => false, 'doc_prefix' => 'ANT', 'theme' => 'antares'],
     ];
 
     /** [kode, nama, tipe, kode induk] */

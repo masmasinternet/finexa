@@ -36,6 +36,40 @@
     </div>
 </div>
 
+@include('partials.accounting-overview')
+
+<div class="card">
+    <div class="card-header"><span class="card-title">Kinerja per perusahaan · tahun berjalan</span><a href="{{ route('ledger.trial', ['entitas' => 'grup']) }}" class="text-xs text-brand-600 hover:underline">Neraca saldo gabungan</a></div>
+    <div class="overflow-x-auto">
+        <table class="table">
+            <thead><tr><th>Perusahaan</th><th>Status pajak</th><th class="text-right">Pendapatan</th><th class="text-right">Beban</th><th class="text-right">Laba (rugi)</th><th class="text-right">Margin</th><th class="text-right">Total aset</th><th class="text-right">Liabilitas</th><th class="text-right">Ekuitas</th><th class="text-right">Kas & bank</th></tr></thead>
+            <tbody>
+                @foreach($perCompany as $p)
+                    <tr>
+                        <td class="font-semibold text-slate-800">{{ $p['company']->shortName() }}</td>
+                        <td><span class="{{ $p['company']->is_pkp ? 'fx-pkp' : 'fx-nonpkp' }}">{{ $p['company']->is_pkp ? 'PKP' : 'Non-PKP' }}</span></td>
+                        <td class="text-right tabular-nums">{{ Finance::rupiah($p['revenue'], true) }}</td>
+                        <td class="text-right tabular-nums">{{ Finance::rupiah($p['expense'], true) }}</td>
+                        <td class="text-right tabular-nums font-bold {{ $p['profit'] < 0 ? 'text-red-600' : 'text-slate-900' }}">{{ Finance::rupiah($p['profit'], true) }}</td>
+                        <td class="text-right tabular-nums">{{ $p['margin'] === null ? '–' : number_format($p['margin'], 1, ',', '.').'%' }}</td>
+                        <td class="text-right tabular-nums">{{ Finance::rupiah($p['assets'], true) }}</td>
+                        <td class="text-right tabular-nums">{{ Finance::rupiah($p['liabilities'], true) }}</td>
+                        <td class="text-right tabular-nums">{{ Finance::rupiah($p['equity'], true) }}</td>
+                        <td class="text-right tabular-nums">{{ Finance::rupiah($p['cash'], true) }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+            <tfoot><tr>
+                <td colspan="2">Total grup (sebelum eliminasi)</td>
+                @foreach(['revenue', 'expense', 'profit'] as $k)<td class="text-right tabular-nums">{{ Finance::rupiah($perCompany->sum($k), true) }}</td>@endforeach
+                <td class="text-right tabular-nums">{{ $acc['margin'] === null ? '–' : number_format($acc['margin'], 1, ',', '.').'%' }}</td>
+                @foreach(['assets', 'liabilities', 'equity', 'cash'] as $k)<td class="text-right tabular-nums">{{ Finance::rupiah($perCompany->sum($k), true) }}</td>@endforeach
+            </tr></tfoot>
+        </table>
+    </div>
+</div>
+
+<div class="fx-sec"><span class="fx-sec-title">Kas & bank hari ini</span><span class="fx-sec-sub">Per perusahaan</span></div>
 <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
     @foreach($rows as $r)
         @php $c = $r['company']; $sw = Themes::LIST[$c->themeKey()]['swatch']; @endphp

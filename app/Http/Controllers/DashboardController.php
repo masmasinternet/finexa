@@ -7,6 +7,8 @@ use App\Models\Company;
 use App\Models\Transaction;
 use App\Support\Access;
 use App\Support\Finance;
+use App\Support\Insight;
+use App\Support\Ledger;
 
 class DashboardController extends Controller
 {
@@ -30,7 +32,8 @@ class DashboardController extends Controller
                 'balance' => array_sum($rows->pluck('balance')->all()),
                 'today' => $today,
                 'canConsolidate' => Access::canViewConsolidation(),
-            ]);
+                'perCompany' => $companies->map(fn ($c) => ['company' => $c] + Insight::snapshot([$c->id], $today)),
+            ] + self::accounting($ids, $companies, true));
         }
 
         $company = Access::company();
@@ -58,6 +61,19 @@ class DashboardController extends Controller
             'mine' => Transaction::where('company_id', $cid)->where('created_by', auth()->id())->whereIn('status', ['draft', 'rejected'])->count(),
             'topExpense' => $topExpense,
             'lastClosed' => Finance::lastClosed($cid),
-        ]);
+        ] + self::accounting([$cid], collect([$company]), false));
+    }
+
+    /** Data ringkasan akuntansi untuk partial beranda. */
+    private static function accounting(array $ids, $companies, bool $group): array
+    {
+        return [
+            'acc' => Insight::snapshot($ids),
+            'months' => Insight::monthly($ids, 6),
+            'topEx' => Insight::topExpenses($ids, 5),
+            'periodGrid' => Ledger::periodGrid($ids, now()->year),
+            'periodCompanies' => $companies,
+            'group' => $group,
+        ];
     }
 }

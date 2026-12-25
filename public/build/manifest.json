@@ -59,6 +59,18 @@
     "file": "assets/figtree-latin-ext-800-normal-okLZO-JN.woff2",
     "src": "node_modules/@fontsource/figtree/files/figtree-latin-ext-800-normal.woff2"
   },
+  "node_modules/@fontsource/michroma/files/michroma-extra-400-normal.woff2": {
+    "file": "assets/michroma-extra-400-normal-C5XeW4WM.woff2",
+    "src": "node_modules/@fontsource/michroma/files/michroma-extra-400-normal.woff2"
+  },
+  "node_modules/@fontsource/michroma/files/michroma-latin-400-normal.woff2": {
+    "file": "assets/michroma-latin-400-normal-BtAqdXTX.woff2",
+    "src": "node_modules/@fontsource/michroma/files/michroma-latin-400-normal.woff2"
+  },
+  "node_modules/@fontsource/michroma/files/michroma-latin-ext-400-normal.woff2": {
+    "file": "assets/michroma-latin-ext-400-normal-DSRCLT-4.woff2",
+    "src": "node_modules/@fontsource/michroma/files/michroma-latin-ext-400-normal.woff2"
+  },
   "node_modules/canvg/lib/index.es.js": {
     "file": "assets/index.es-CpwN2yfa.js",
     "name": "index.es",
@@ -84,7 +96,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-luEK6NWd.css",
+    "file": "assets/app-CZlfV3hh.css",
     "name": "app",
     "names": [
       "app.css"
@@ -104,6 +116,9 @@
       "assets/figtree-latin-ext-700-normal-C6UVUEg-.woff2",
       "assets/figtree-latin-700-normal-BINckPnJ.woff2",
       "assets/figtree-extra-700-normal-DsqEIm7I.woff2",
+      "assets/michroma-latin-ext-400-normal-DSRCLT-4.woff2",
+      "assets/michroma-latin-400-normal-BtAqdXTX.woff2",
+      "assets/michroma-extra-400-normal-C5XeW4WM.woff2",
       "assets/figtree-latin-ext-800-normal-okLZO-JN.woff2",
       "assets/figtree-latin-800-normal-BOnGBCZj.woff2",
       "assets/figtree-extra-800-normal-CtOVuSAB.woff2"

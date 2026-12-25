@@ -33,12 +33,9 @@
 <header class="fx-top">
     <div class="flex items-center gap-2 lg:gap-3 h-15 px-3 lg:px-5">
         <button type="button" class="fs-iconbtn lg:hidden" data-drawer-open aria-label="Menu"><x-icon name="menu" class="w-5 h-5" /></button>
-        <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 shrink-0 mr-1" title="Finexa">
-            <img src="{{ asset('images/logo-fin-icon.png') }}" alt="Finexa" class="w-9 h-9 rounded-lg shadow-sm">
-            <span class="hidden sm:block leading-tight">
-                <span class="block fs-logo-font text-[17px] leading-none text-[#1e2f5c]">F<span class="text-[#c9972b]">I</span>NEXA</span>
-                <span class="block text-[10px] font-medium text-slate-400">Management Satu Atap</span>
-            </span>
+        <a href="{{ route('dashboard') }}" class="shrink-0 mr-1 lg:mr-3" title="Finexa · Finance Exchange Accounting">
+            <x-fx-logo size="md" class="hidden sm:inline-flex" />
+            <x-fx-mark class="w-9 h-9 sm:hidden" />
         </a>
 
         {{-- Pemilih entitas: Semua PT (Konsolidasi) atau satu PT --}}
@@ -46,12 +43,12 @@
             <button type="button" class="fx-entity" @if($entities->isNotEmpty()) data-toggle="#entity-menu" @endif title="{{ $activeCompany?->name }}">
                 <span class="fx-entity-dot">{{ $entityInitials }}</span>
                 <span class="min-w-0 hidden sm:block">
-                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 leading-none mb-0.5">{{ $holding ? 'Entitas' : 'Perusahaan' }}</span>
-                    <span class="flex items-center gap-1.5 text-[13px] font-bold text-slate-800 leading-none max-w-44 truncate">{{ $entityLabel }}
+                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-white/55 leading-none mb-0.5">{{ $holding ? 'Entitas' : 'Perusahaan' }}</span>
+                    <span class="flex items-center gap-1.5 text-[13px] font-bold text-white leading-none max-w-44 truncate">{{ $entityLabel }}
                         @if(! $holding && $activeCompany)<span class="{{ $activeCompany->is_pkp ? 'fx-pkp' : 'fx-nonpkp' }}">{{ $activeCompany->is_pkp ? 'PKP' : 'Non-PKP' }}</span>@endif
                     </span>
                 </span>
-                @if($entities->isNotEmpty())<x-icon name="chevron" class="w-3.5 h-3.5 text-slate-400" />@endif
+                @if($entities->isNotEmpty())<x-icon name="chevron" class="w-3.5 h-3.5 text-white/60" />@endif
             </button>
             @if($entities->isNotEmpty())
                 <div id="entity-menu" class="hidden fs-pop left-0 w-80">
@@ -102,9 +99,9 @@
                 </div>
             @endif
             <div class="relative" data-dropdown>
-                <button type="button" data-toggle="#user-menu" class="flex items-center gap-2 rounded-full p-0.5 pr-2 hover:bg-slate-100 transition" aria-label="Menu akun">
+                <button type="button" data-toggle="#user-menu" class="flex items-center gap-2 rounded-full p-0.5 pr-2 hover:bg-white/10 transition" aria-label="Menu akun">
                     <span class="fs-avatar">{{ $me->initials() }}</span>
-                    <x-icon name="chevron" class="hidden md:block w-3.5 h-3.5 text-slate-400" />
+                    <x-icon name="chevron" class="hidden md:block w-3.5 h-3.5 text-white/60" />
                 </button>
                 <div id="user-menu" class="hidden fs-pop right-0 w-72">
                     <div class="flex items-center gap-3 px-3 py-3 mb-1 rounded-lg bg-slate-50">
@@ -192,6 +189,42 @@
         <div class="flex flex-wrap items-center gap-2">@yield('actions')</div>
     </div>
 </section>
+
+{{-- ============ BILAH INFO AKUNTANSI (periode, tahun buku, kontrol) ============ --}}
+@php
+    try {
+        $infoIds = $holding ? \App\Models\Company::subsidiaries()->pluck('id')->all() : [$activeCompany->id];
+        $info = \App\Support\Insight::strip($infoIds, $holding);
+    } catch (\Throwable $e) { $info = null; }
+@endphp
+@if($info)
+<div class="fx-info">
+    <div class="fx-info-inner">
+        <span class="fx-chip"><x-icon name="calendar" class="w-3.5 h-3.5" /> Periode <b>{{ $info['period'] }}</b>
+            @php $ps = $info['period_status']; @endphp
+            <span class="fx-dot {{ $ps === 'open' ? 'ok' : ($ps === 'closed' ? 'lock' : 'warn') }}"></span>{{ $ps === 'open' ? 'Terbuka' : ($ps === 'closed' ? 'Ditutup' : $info['open_count'].'/'.$info['entities'].' PT terbuka') }}
+        </span>
+        <span class="fx-chip"><x-icon name="book" class="w-3.5 h-3.5" /> Tahun buku <b>{{ $info['fy_label'] }}</b></span>
+        <span class="fx-chip">Basis <b>Akrual</b> · <b>IDR</b></span>
+        @if(! $holding && $activeCompany)
+            <span class="fx-chip">{{ $activeCompany->is_pkp ? 'PKP' : 'Non-PKP' }} @if($activeCompany->npwp) · NPWP <b>{{ $activeCompany->npwp }}</b> @endif</span>
+        @else
+            <span class="fx-chip"><b>{{ $info['entities'] }}</b> entitas dikonsolidasi</span>
+        @endif
+        <span class="flex-1"></span>
+        @if($info['prev_open'])
+            <a href="{{ route('periods.index', $holding ? ['entitas' => 'grup'] : []) }}" class="fx-chip warn"><x-icon name="lock" class="w-3.5 h-3.5" /> {{ $info['prev_label'] }} belum ditutup{{ $holding ? ' ('.$info['prev_open'].' PT)' : '' }}</a>
+        @endif
+        <a href="{{ route('journals.index', ['status' => 'draft']) }}" class="fx-chip {{ $info['drafts'] ? 'warn' : '' }}"><x-icon name="journal" class="w-3.5 h-3.5" /> <b>{{ $info['drafts'] }}</b> jurnal draf</a>
+        @if(! $holding)
+            <a href="{{ route('transactions.approvals') }}" class="fx-chip {{ $info['pending_tx'] ? 'warn' : '' }}"><x-icon name="check" class="w-3.5 h-3.5" /> <b>{{ $info['pending_tx'] }}</b> menunggu persetujuan</a>
+        @endif
+        <a href="{{ route('ledger.trial', $holding ? ['entitas' => 'grup'] : []) }}" class="fx-chip {{ $info['balanced'] ? 'ok' : 'bad' }}">
+            <x-icon name="{{ $info['balanced'] ? 'check' : 'alert' }}" class="w-3.5 h-3.5" /> {{ $info['balanced'] ? 'Debit = Kredit' : 'Selisih '.\App\Support\Finance::rupiah($info['diff']) }}
+        </a>
+    </div>
+</div>
+@endif
 
 <main class="w-full max-w-[1440px] mx-auto px-4 lg:px-8 flex-1 py-6 pb-24 lg:pb-8 space-y-6">
     @if($readOnly && ! $holding)

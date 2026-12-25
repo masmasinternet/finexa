@@ -59,13 +59,25 @@ class LedgerTest extends TestCase
     public function test_five_companies_with_pkp_status_and_group_coa(): void
     {
         $this->assertSame(['PT1', 'PT2', 'PT3', 'PT4', 'PT5'], Company::subsidiaries()->pluck('code')->all());
-        $this->assertSame('PT Antares', $this->pt('PT5')->name);
+        $this->assertSame('PT Antares Bintang Cemerlang', $this->pt('PT5')->name);
         $this->assertSame([true, false, true, true, false], Company::subsidiaries()->pluck('is_pkp')->all());
         $this->assertTrue($this->acc('1-0000')->is_header);
         $this->assertSame($this->acc('1-1011')->id, $this->acc('1-1013')->parent_id);
         $this->assertSame($this->acc('1-1010')->id, $this->acc('1-1030')->parent_id);
         $this->assertSame('credit', $this->acc('1-2013')->normal); // akumulasi penyusutan = kontra aset
         $this->assertTrue($this->acc('1-1023')->is_intercompany);
+    }
+
+    public function test_accounting_overview_on_dashboards_balances(): void
+    {
+        $snap = \App\Support\Insight::snapshot([$this->pt('PT1')->id]);
+        $this->assertEqualsWithDelta(0, $snap['check'], 1, 'Aset harus = liabilitas + ekuitas');
+        $this->assertEqualsWithDelta($snap['revenue'] - $snap['expense'], $snap['profit'], 0.01);
+
+        $this->as('agha', 'PT1');
+        $this->get('/')->assertOk()->assertSee('Ringkasan akuntansi')->assertSee('Posisi keuangan')->assertSee('Debit = Kredit');
+        $this->as('direktur.msa', 'MSA');
+        $this->get('/')->assertOk()->assertSee('Kinerja per perusahaan')->assertSee('entitas dikonsolidasi');
     }
 
     public function test_seeded_ledger_balances_and_matches_cash(): void

@@ -15,6 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // Gaya halaman masuk Finexa: gelap (form di tengah, latar navy), terang (form di tengah, latar terang), split (panel kiri + form kanan)
+    'login_style' => env('FINEXA_LOGIN', 'gelap'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

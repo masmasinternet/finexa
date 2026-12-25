@@ -54,7 +54,7 @@ class FinexaTest extends TestCase
     public function test_portal_msa_redirects_user_to_their_company(): void
     {
         $msa = \App\Models\Company::where('is_holding', true)->first();
-        $this->get('/login')->assertOk()->assertSee('logo-fin.png', false)->assertSee($msa->name)->assertDontSee('/login?pt=', false);
+        $this->get('/login')->assertOk()->assertSee('FINANCE EXCHANGE ACCOUNTING')->assertSee($msa->name)->assertDontSee('/login?pt=', false);
 
         // Pengguna PT1 langsung masuk ke data PT Rasi Bintang Perkasa
         $agha = User::where('username', 'agha')->first();
