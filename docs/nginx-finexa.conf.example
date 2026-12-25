@@ -1,0 +1,47 @@
+# ======================================================================
+#  CONTOH konfigurasi Nginx untuk Finexa (disalin & disesuaikan sendiri)
+#  Salin ke  /etc/nginx/sites-available/finexa  lalu:
+#     ln -s /etc/nginx/sites-available/finexa /etc/nginx/sites-enabled/finexa
+#     nginx -t && systemctl reload nginx
+#  Sesuaikan: server_name, root, versi socket PHP-FPM, IP proxy.
+# ======================================================================
+server {
+    listen 80;
+    listen [::]:80;
+    server_name fin.domainanda.id;            # <- ganti
+
+    root /var/www/finexa/public;             # <- folder aplikasi /public
+    index index.php;
+    charset utf-8;
+    client_max_body_size 20M;                 # lampiran bukti transaksi maks 20 MB
+    server_tokens off;
+
+    # IP asli pengunjung bila di belakang reverse proxy (ganti dengan IP proxy Anda)
+    set_real_ip_from 103.126.84.243;
+    real_ip_header X-Forwarded-For;
+
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location = /favicon.ico { access_log off; log_not_found off; }
+    location = /robots.txt  { access_log off; log_not_found off; }
+
+    location ~ ^/index\.php(/|$) {
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;   # <- sesuaikan versi PHP
+        fastcgi_split_path_info ^(.+\.php)(/.*)$;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        fastcgi_param DOCUMENT_ROOT $realpath_root;
+        fastcgi_hide_header X-Powered-By;
+        fastcgi_read_timeout 120;
+    }
+
+    # Tolak semua file .php lain & file tersembunyi (.env, .git, dll.)
+    location ~ \.php$ { return 404; }
+    location ~ /\.(?!well-known).* { deny all; }
+}

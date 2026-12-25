@@ -1,0 +1,5 @@
+# Untuk hosting yang document root-nya tidak bisa diarahkan ke /public
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
